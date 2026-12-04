@@ -1,0 +1,13 @@
+# CPU-only override, for machines without an NVIDIA GPU.
+# Builds PyTorch for CPU (much smaller image) and removes the GPU reservation.
+# The web app, agents, SQL Copilot, RAG search and NLLB translation work on CPU;
+# the Qwen chat model needs CUDA, so the Copilot answers without LLM-written text.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.cpu.yml up --build -d
+services:
+  app:
+    build:
+      args:
+        TORCH_INDEX: https://download.pytorch.org/whl/cpu
+    image: franchiseops-ai:cpu
+    deploy: !reset {}

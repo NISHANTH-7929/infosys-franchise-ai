@@ -1,0 +1,8 @@
+# Optional: copy to %USERPROFILE%\.wslconfig (C:\Users\<you>\.wslconfig), then restart Docker Desktop
+# (or run `wsl --shutdown`). Caps the memory Docker's WSL 2 VM may take while the AI models load,
+# so Windows does not grow C:\pagefile.sys, and puts the VM's swap file on another drive.
+[wsl2]
+memory=8GB
+swap=4GB
+# Change the drive/folder to one with free space (use double backslashes).
+swapFile=D:\\DockerData\\wsl-swap.vhdx

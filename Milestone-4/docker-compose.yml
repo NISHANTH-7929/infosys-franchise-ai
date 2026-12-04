@@ -1,0 +1,64 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: franchiseops-ai:notebook
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      APP_KIND: "Franchise"
+      PERSIST_DIR: "/data"
+      TZ: "Asia/Kolkata"
+      PYTHONUNBUFFERED: "1"
+      TOKENIZERS_PARALLELISM: "false"
+      HF_HOME: "/models/huggingface"
+      HUGGINGFACE_HUB_CACHE: "/models/huggingface/hub"
+      DEMO_MODE: "${DEMO_MODE:-1}"
+      ADMIN_EMAIL_ID: "${ADMIN_EMAIL_ID:-admin@infosys.com}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-Admin@123}"
+      SYNC_ADMIN_ACCOUNT: "${SYNC_ADMIN_ACCOUNT:-1}"
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-}"
+      HF_TOKEN: "${HF_TOKEN:-}"
+      LLM_MODEL: "${LLM_MODEL:-}"
+      NLLB_MODEL: "${NLLB_MODEL:-facebook/nllb-200-distilled-600M}"
+      EMAIL_ID: "${EMAIL_ID:-}"
+      EMAIL_PASSWORD: "${EMAIL_PASSWORD:-}"
+      ALERT_EMAIL_TO: "${ALERT_EMAIL_TO:-}"
+      SLACK_WEBHOOK_URL: "${SLACK_WEBHOOK_URL:-}"
+      TEAMS_WEBHOOK_URL: "${TEAMS_WEBHOOK_URL:-}"
+      TWILIO_SID: "${TWILIO_SID:-}"
+      TWILIO_TOKEN: "${TWILIO_TOKEN:-}"
+      TWILIO_FROM: "${TWILIO_FROM:-}"
+      ALERT_SMS_TO: "${ALERT_SMS_TO:-}"
+      INGEST_KEY: "${INGEST_KEY:-}"
+      LIVE_TICK_SEC: "${LIVE_TICK_SEC:-5}"
+      LIVE_CYCLE_SEC: "${LIVE_CYCLE_SEC:-60}"
+      FEED_SEC: "${FEED_SEC:-60}"
+      DB_BACKUP_EVERY: "${DB_BACKUP_EVERY:-180}"
+    volumes:
+      - franchiseops_data:/data
+      - franchiseops_hf_cache:/models/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+
+volumes:
+  franchiseops_data:
+    name: "${DATA_VOLUME_NAME:-franchiseops_ai_docker_franchiseops_data}"
+  franchiseops_hf_cache:

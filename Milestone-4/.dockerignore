@@ -1,0 +1,14 @@
+.git
+.env
+.venv
+__pycache__
+*.py[cod]
+*.db
+*.db-shm
+*.db-wal
+runtime_data
+app/runtime_data
+.pytest_cache
+.mypy_cache
+*.log
+*.bak
